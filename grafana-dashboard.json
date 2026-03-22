@@ -1,0 +1,700 @@
+{
+  "title": "MongoDB Advisor",
+  "tags": [
+    "mongodb",
+    "advisor",
+    "performance"
+  ],
+  "timezone": "browser",
+  "templating": {
+    "list": [
+      {
+        "name": "advisor_url",
+        "type": "textbox",
+        "label": "Advisor URL",
+        "current": {
+          "value": "http://localhost:8080"
+        },
+        "options": [
+          {
+            "value": "http://localhost:8080",
+            "text": "http://localhost:8080",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "infinity_ds",
+        "type": "datasource",
+        "label": "Infinity Datasource",
+        "query": "yesoreyeram-infinity-datasource"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "Summary",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity_ds}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity_ds}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "${advisor_url}/summary",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "slowQueries",
+              "text": "Slow Queries",
+              "type": "number"
+            },
+            {
+              "selector": "collscans",
+              "text": "COLLSCANs",
+              "type": "number"
+            },
+            {
+              "selector": "collscanPercent",
+              "text": "COLLSCAN %",
+              "type": "number"
+            },
+            {
+              "selector": "indexes",
+              "text": "Total Indexes",
+              "type": "number"
+            },
+            {
+              "selector": "unusedIndexes",
+              "text": "Unused Indexes",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "colorMode": "background"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "COLLSCANs"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 10
+                    },
+                    {
+                      "color": "red",
+                      "value": 50
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "COLLSCAN %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 30
+                    },
+                    {
+                      "color": "red",
+                      "value": 70
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unused Indexes"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 5
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "Collection Scans \u2014 missing indexes + suggestions",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity_ds}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity_ds}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "${advisor_url}/collscans",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "collection",
+              "text": "Collection",
+              "type": "string"
+            },
+            {
+              "selector": "op",
+              "text": "Operation",
+              "type": "string"
+            },
+            {
+              "selector": "fields",
+              "text": "Fields",
+              "type": "string"
+            },
+            {
+              "selector": "shape",
+              "text": "Shape",
+              "type": "string"
+            },
+            {
+              "selector": "count",
+              "text": "Count",
+              "type": "number"
+            },
+            {
+              "selector": "avgMs",
+              "text": "Avg ms",
+              "type": "number"
+            },
+            {
+              "selector": "maxMs",
+              "text": "Max ms",
+              "type": "number"
+            },
+            {
+              "selector": "avgDocsExamined",
+              "text": "Docs Examined",
+              "type": "number"
+            },
+            {
+              "selector": "avgReturned",
+              "text": "Returned",
+              "type": "number"
+            },
+            {
+              "selector": "suggestedIndex",
+              "text": "Suggested Index",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg ms"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 100
+                    },
+                    {
+                      "color": "red",
+                      "value": 500
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Suggested Index"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 380
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "Query Shapes \u2014 most frequent patterns",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity_ds}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity_ds}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "${advisor_url}/query-shapes",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "collection",
+              "text": "Collection",
+              "type": "string"
+            },
+            {
+              "selector": "op",
+              "text": "Op",
+              "type": "string"
+            },
+            {
+              "selector": "plan",
+              "text": "Plan",
+              "type": "string"
+            },
+            {
+              "selector": "fields",
+              "text": "Fields",
+              "type": "string"
+            },
+            {
+              "selector": "shape",
+              "text": "Shape",
+              "type": "string"
+            },
+            {
+              "selector": "count",
+              "text": "Count",
+              "type": "number"
+            },
+            {
+              "selector": "avgMs",
+              "text": "Avg ms",
+              "type": "number"
+            },
+            {
+              "selector": "maxMs",
+              "text": "Max ms",
+              "type": "number"
+            },
+            {
+              "selector": "efficiency",
+              "text": "Efficiency",
+              "type": "string"
+            },
+            {
+              "selector": "sort",
+              "text": "Sort",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Plan"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "COLLSCAN": {
+                        "text": "COLLSCAN",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "Index Usage",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity_ds}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity_ds}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "${advisor_url}/index-usage",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "collection",
+              "text": "Collection",
+              "type": "string"
+            },
+            {
+              "selector": "index",
+              "text": "Index",
+              "type": "string"
+            },
+            {
+              "selector": "key",
+              "text": "Key",
+              "type": "string"
+            },
+            {
+              "selector": "ops",
+              "text": "Operations",
+              "type": "number"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "UNUSED": {
+                        "text": "UNUSED",
+                        "color": "red"
+                      },
+                      "In use": {
+                        "text": "In use",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "Slow Queries \u2014 detailed list",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${infinity_ds}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity_ds}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "${advisor_url}/slow-queries",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "collection",
+              "text": "Collection",
+              "type": "string"
+            },
+            {
+              "selector": "op",
+              "text": "Op",
+              "type": "string"
+            },
+            {
+              "selector": "millis",
+              "text": "ms",
+              "type": "number"
+            },
+            {
+              "selector": "plan",
+              "text": "Plan",
+              "type": "string"
+            },
+            {
+              "selector": "fields",
+              "text": "Fields",
+              "type": "string"
+            },
+            {
+              "selector": "shape",
+              "text": "Shape",
+              "type": "string"
+            },
+            {
+              "selector": "docsExamined",
+              "text": "Docs Examined",
+              "type": "number"
+            },
+            {
+              "selector": "nreturned",
+              "text": "Returned",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ms"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 100
+                    },
+                    {
+                      "color": "red",
+                      "value": 300
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Plan"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "COLLSCAN": {
+                        "text": "COLLSCAN",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "schemaVersion": 39
+}

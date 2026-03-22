@@ -1,0 +1,14 @@
+{
+  "name": "mongo-advisor",
+  "version": "1.0.0",
+  "description": "Lightweight MongoDB performance advisor - slow queries, unused indexes, index suggestions via HTTP API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["mongodb", "performance", "advisor", "index", "profiler", "slow-queries", "grafana"],
+  "license": "MIT",
+  "dependencies": {
+    "mongodb": "^6.12.0"
+  }
+}
