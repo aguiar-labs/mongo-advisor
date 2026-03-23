@@ -29,7 +29,7 @@ Or with Docker:
 docker run -p 8080:8080 \
   -e MONGO_URI="mongodb://user:pass@mongo:27017/mydb?authSource=admin" \
   -e DB_NAME="mydb" \
-  ghcr.io/aguiar-labs/mongo-advisor
+  ghcr.io/lusqua/mongo-advisor
 ```
 
 ## Endpoints
